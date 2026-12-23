@@ -1,0 +1,17 @@
+﻿Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+=== VERIFICACION LEAN 4.36.0 + MATHLIB (SERIE, LEAN_NUM_THREADS=1, -j 1) ===
+FECHA_LOCAL_HONDA: 2026-12-23 15:25:29
+PAQUETE: 90_Teorema_1395_Filtro5_SC10 (Teorema #1395 - filtro5)
+--- Archivo 1: Teorema1395Filtro5SC10.lean ---
+'MILO.SC10Mod5y7.filtro5' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_1: 0
+--- Archivo 2: Teorema1395Filtro5SC10Verificado.lean ---
+'MILO.SC10Mod5y7.filtro5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1395Verificado.generalizacion_filtro5_universal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1395Verificado.clasificacion_residuos_mod5_1395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1395Verificado.puente_cruce324_SC10_1395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1395Verificado.realizabilidad_local_mod5_1395' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MILO.Teorema1395Verificado.necesidad_hipotesis_teorema_1395' depends on axioms: [propext, Quot.sound]
+'MILO.Teorema1395Verificado.teorema_1395_maestro' depends on axioms: [propext, Classical.choice, Quot.sound]
+EXIT_CODE_2: 0
+LEAN_ACTIVOS: 0

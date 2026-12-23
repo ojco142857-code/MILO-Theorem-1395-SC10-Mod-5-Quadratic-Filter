@@ -1,0 +1,177 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+\newtheorem{teorema}{Teorema}
+\newtheorem{lema}{Lema}
+\newtheorem{proposicion}{Proposición}
+\newtheorem{corolario}{Corolario}
+
+\title{\textbf{Obstrucción cuadrática módulo $5$ en la ecuación exponencial de SC10 y reducción al cruce módulo $324$}\\[6pt]
+\large Teorema \#1395 del Índice Maestro de MILO (\path{filtro5})}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En el marco del problema abierto del cuadrado mágico $3\times 3$ de nueve cuadrados enteros estrictamente positivos ($+z^2 > 0$), distintos y primitivos, con las ocho sumas mágicas iguales, se estudia el Teorema~\#1395 del Índice Maestro de MILO (\path{filtro5}, Sección~8.108, \path{FORMAL_N3/SC10Mod5y7_8_108.lean}). Demostramos que toda solución entera $(x, h, b, c) \in \mathbb{Z}\times\mathbb{N}^3$ de la ecuación diofántica exponencial $x^2 + 181^{4c} = 13^h \cdot 17^{2b}$ con $h$ impar satisface forzosamente la congruencia $(h + 2b) \equiv 3 \pmod 4$. Extendemos el resultado mediante cinco motores estructurales certificados en Lean~4.36.0 + Mathlib y comprobados en aritmética exacta con SymPy~1.14.0: (i) generalización universal a toda terna $(p, q, r)$ con $p \equiv 3 \pmod 5$, $q^2 \equiv 4 \pmod 5$ y $r \not\equiv 0 \pmod 5$; (ii) clasificación completa de residuos de $z^2 + 1 \pmod 5$ y restricción obligatoria $x \equiv \pm 1 \pmod 5$; (iii) puente algebraico hacia el cruce módulo $324$ en la configuración SC10 de $c_{\mathrm{par}} = 1$, que elimina la mitad de las clases supervivientes según la paridad de $b$; (iv) realizabilidad local en ambas ramas supervivientes; y (v) necesidad independiente de cada hipótesis mediante contraejemplos explícitos.
+\end{abstract}
+
+\noindent\textbf{Palabras clave:} cuadrado mágico de cuadrados $3\times 3$, Nivel~3 ($N_3$), configuración SC10, ecuación diofántica exponencial, residuos cuadráticos módulo $5$, verificación formal en Lean~4.
+
+\section{Introducción y alcance del resultado}
+
+El problema clásico del cuadrado mágico $3\times 3$ de cuadrados perfectos pide determinar si existen nueve enteros estrictamente positivos y distintos $z_1^2, \dots, z_9^2$ ($\gcd = 1$) dispuestos en una matriz $3\times 3$ de modo que las tres filas, las tres columnas y las dos diagonales sumen el mismo valor mágico $S = 3E$~\cite{bremner1999,cain2019,rome2022,auel2023}. En la literatura contemporánea y dentro del sistema de investigación MILO, los posibles centros $E = e^2$ se estratifican según el número $\omega(E)$ de factores primos distintos $\equiv 1 \pmod 4$: los niveles $N_1$ ($\omega(E) = 1$) y $N_2$ ($\omega(E) = 2$) se encuentran completamente cerrados, mientras que el Nivel~3 ($N_3$, $E = p^{2a} q^{2b} r^{2c}$) se descompone según el número $c_{\mathrm{par}} \in \{1, 2, 3, 4\}$ de parejas opuestas coprimas.
+
+Dentro de la rama $c_{\mathrm{par}} = 1$ de $N_3$, la configuración simplemente central \textbf{SC10} constituye uno de los bloques de mayor rigidez aritmética. En la Sección~8.108 de MILO, al analizar la ecuación diofántica exponencial ligada a la terna prima $(p, q, r) = (13, 17, 181)$, surge la condición de cierre modular objeto del presente trabajo.
+
+\begin{teorema}[Teorema \#1395 de MILO, \path{filtro5}]
+Sean $x \in \mathbb{Z}$ y $h, b, c \in \mathbb{N}$ con $h \equiv 1 \pmod 2$. Si se satisface la ecuación entera
+\[
+x^2 + 181^{4c} = 13^h \cdot 17^{2b},
+\]
+entonces necesariamente $(h + 2b) \equiv 3 \pmod 4$. Más aún, bajo las mismas hipótesis, la raíz entera $x$ satisface $x \equiv \pm 1 \pmod 5$ (en particular $5 \nmid x$), y el enunciado se generaliza a toda terna $(p, q, r) \in \mathbb{Z}^3$ con $p \equiv 3 \pmod 5$, $q^2 \equiv 4 \pmod 5$ y $r \not\equiv 0 \pmod 5$.
+\end{teorema}
+
+\noindent\textbf{Delimitación honesta del alcance.} Este teorema cierra incondicionalmente la mitad de las combinaciones de paridad y clases módulo $4$ del par de exponentes $(h, b)$ en la ecuación exponencial de SC10 para $(13, 17, 181)$ (y para toda la familia modular $p \equiv 3$, $q^2 \equiv 4$, $r \not\equiv 0 \pmod 5$), acotando las clases supervivientes módulo $324$ al combinarse con la sección previa 8.107. No cierra por sí solo la rama $c_{\mathrm{par}} = 1$, ni el cierre global de $N_3$, ni el problema general $9/9$ estrictamente positivo con $\omega(E) \ge 4$, los cuales permanecen abiertos en la investigación global de MILO.
+
+\section{Reducción modular en $\mathbb{Z}/5\mathbb{Z}$ y periodicidad multiplicativa}
+
+El mecanismo central del Teorema~\#1395 explota la estructura cíclica del grupo multiplicativo $(\mathbb{Z}/5\mathbb{Z})^\times \cong C_4$ de orden $4$. En primer lugar, todo elemento $u$ de un monoide con $u^m = 1$ satisface la ley de reducción periódica $u^n = u^{n \bmod m}$ para todo $n \in \mathbb{N}$, consecuencia inmediata de la división euclidiana $n = m\lfloor n/m\rfloor + (n \bmod m)$:
+\[
+u^n = u^{m \lfloor n/m\rfloor + (n \bmod m)} = (u^m)^{\lfloor n/m\rfloor} \cdot u^{n \bmod m} = 1^{\lfloor n/m\rfloor} \cdot u^{n \bmod m} = u^{n \bmod m}.
+\]
+
+Al aplicar el homomorfismo canónico de anillos $\pi_5 : \mathbb{Z} \to \mathbb{Z}/5\mathbb{Z}$ a la ecuación $x^2 + 181^{4c} = 13^h \cdot 17^{2b}$, cada base se reduce exactamente en $\mathbb{Z}/5\mathbb{Z}$:
+\begin{align*}
+181 &\equiv 1 \pmod 5 &&\implies 181^{4c} \equiv 1^{4c} = 1 \pmod 5,\\
+13 &\equiv 3 \pmod 5 &&\implies 13^4 \equiv 3^4 = 81 \equiv 1 \pmod 5 \quad (\operatorname{ord}_5(13) = 4),\\
+17 &\equiv 2 \pmod 5 &&\implies 17^2 \equiv 4 \equiv -1 \pmod 5,\quad (17^2)^2 \equiv 1 \pmod 5 \quad (\operatorname{ord}_5(17^2) = 2).
+\end{align*}
+
+En consecuencia, la ecuación entera proyecta en $\mathbb{Z}/5\mathbb{Z}$ a la congruencia dependiente únicamente de $x \bmod 5$, $j = h \bmod 4$ y $k = b \bmod 2$:
+\[
+\pi_5(x)^2 + 1 = 3^j \cdot 4^k \qquad \text{en } \mathbb{Z}/5\mathbb{Z}.
+\]
+La hipótesis de imparidad $h \equiv 1 \pmod 2$ restringe el parámetro $j = h \bmod 4$ exclusivamente al conjunto $\{1, 3\}$. En el miembro izquierdo, la imagen de la aplicación cuadrática $z \mapsto z^2 + 1$ sobre $\mathbb{Z}/5\mathbb{Z}$ es estrictamente el subconjunto $\{1, 2, 0\}$:
+\begin{align*}
+0^2 + 1 &\equiv 1 \pmod 5, &
+1^2 + 1 &\equiv 2 \pmod 5, &
+2^2 + 1 &\equiv 0 \pmod 5,\\
+3^2 + 1 &\equiv 0 \pmod 5, &
+4^2 + 1 &\equiv 2 \pmod 5.
+\end{align*}
+En particular, los residuos $3$ y $4$ quedan rigurosamente excluidos como valores posibles de $z^2 + 1$ en $\mathbb{Z}/5\mathbb{Z}$. Al contrastar esto con las cuatro combinaciones posibles de $(j, k) \in \{1, 3\} \times \{0, 1\}$, emerge la obstrucción exacta resumida en la Tabla~1.
+
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$h \bmod 4$ & $b \bmod 2$ & $(h + 2b) \bmod 4$ & $13^h \cdot 17^{2b} \bmod 5$ & Soluciones $x \bmod 5$ & Estado \\
+\hline
+$1$ & $0$ & $1$ & $3 \cdot 1 \equiv 3$ & $\varnothing$ & Excluido \\
+$1$ & $1$ & $3$ & $3 \cdot 4 \equiv 2$ & $\{1, 4\}$ & Admisible \\
+$3$ & $0$ & $3$ & $2 \cdot 1 \equiv 2$ & $\{1, 4\}$ & Admisible \\
+$3$ & $1$ & $1$ & $2 \cdot 4 \equiv 3$ & $\varnothing$ & Excluido \\
+\hline
+\end{tabular}
+\tablacaption{Clasificación exhaustiva módulo $5$ de la ecuación $x^2 + 181^{4c} = 13^h \cdot 17^{2b}$ para $h$ impar.}
+\end{center}
+
+De la tabla se concluyen simultáneamente dos hechos determinantes: en primer lugar, toda solución exige $(h + 2b) \equiv 3 \pmod 4$ (eliminando las dos combinaciones con $(h + 2b) \equiv 1 \pmod 4$); en segundo lugar, en ambas combinaciones supervivientes el miembro derecho vale exactamente $2 \pmod 5$, lo cual obliga a $x^2 \equiv 1 \pmod 5$, es decir, $x \equiv 1 \text{ ó } 4 \pmod 5$.
+
+\section{Motores estructurales, cruce módulo $324$ y necesidad de hipótesis}
+
+Para dotar al Teorema~\#1395 de máxima potencia dentro del engranaje de MILO, demostramos cinco motores estructurales complementarios.
+
+\begin{proposicion}[Generalización universal módulo $5$, Motor 1]
+Sean $x, p, q, r \in \mathbb{Z}$ y $h, b, c \in \mathbb{N}$ con $h \equiv 1 \pmod 2$. Si $p \equiv 3 \pmod 5$, $q^2 \equiv 4 \pmod 5$ (equivalentemente $q \equiv \pm 2 \pmod 5$) y $r \not\equiv 0 \pmod 5$, y se cumple $x^2 + r^{4c} = p^h q^{2b}$, entonces $(h + 2b) \equiv 3 \pmod 4$.
+\end{proposicion}
+
+La demostración aprovecha el pequeño teorema de Fermat en $(\mathbb{Z}/5\mathbb{Z})^\times$: para todo $r \not\equiv 0 \pmod 5$ se cumple $r^4 \equiv 1 \pmod 5$, de modo que $r^{4c} \equiv 1 \pmod 5$ independientemente de si $r \equiv 1, 2, 3$ ó $4 \pmod 5$. Así, la obstrucción no es un accidente numérico de $(13, 17, 181)$, sino una ley estructural válida para toda la clase infinita de ternas primas que satisfacen $p \equiv 3 \pmod 5$, $q \equiv \pm 2 \pmod 5$ y $5 \nmid r$.
+
+\begin{proposicion}[Puente al cruce módulo $324$ en SC10, Motor 3]
+En el bloque SC10 de la Sección~8.108, si $(x, h, b, c)$ satisface la ecuación del Teorema~\#1395 con $h$ impar y la condición previa de la Sección~8.107 $h \equiv 9 \text{ ó } 63 \pmod{162}$, entonces:
+\begin{itemize}
+  \item si $b$ es impar, necesariamente $h \equiv 9 \text{ ó } 225 \pmod{324}$;
+  \item si $b$ es par, necesariamente $h \equiv 63 \text{ ó } 171 \pmod{324}$.
+\end{itemize}
+\end{proposicion}
+
+En efecto, como $162 \equiv 2 \pmod 4$, cada clase módulo $162$ se desdobla en dos clases módulo $324$ con residuos distintos módulo $4$: $9 \pmod{162}$ produce $9 \equiv 1 \pmod 4$ y $171 \equiv 3 \pmod 4$, mientras que $63 \pmod{162}$ produce $63 \equiv 3 \pmod 4$ y $225 \equiv 1 \pmod 4$. Al imponer $(h + 2b) \equiv 3 \pmod 4$, la paridad de $b$ selecciona exactamente dos de las cuatro clases módulo $324$ (Tabla~2), reduciendo a la mitad el árbol de exponentes de SC10 antes de aplicar filtros de orden superior.
+
+\begin{center}
+{\small
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+Clase $h \bmod 162$ & $h \bmod 324$ & $h \bmod 4$ & $b$ par ($h \equiv 3$) & $b$ impar ($h \equiv 1$) \\
+\hline
+$9$ & $9$ & $1$ & Excluido & Superviviente \\
+$9$ & $171$ & $3$ & Superviviente & Excluido \\
+$63$ & $63$ & $3$ & Superviviente & Excluido \\
+$63$ & $225$ & $1$ & Excluido & Superviviente \\
+\hline
+\end{tabular}
+}
+\tablacaption{Desdoblamiento y filtrado exacto módulo $324$ en SC10 inducido por el Teorema~\#1395.}
+\end{center}
+
+\noindent\textbf{Realizabilidad local y necesidad de las hipótesis (Motores 4 y 5).} El filtro es óptimo módulo $5$: en ambas ramas de $(h + 2b) \equiv 3 \pmod 4$ existen soluciones locales explícitas en $\mathbb{Z}/5\mathbb{Z}$, a saber $1^2 + 181^4 \equiv 13^3 \cdot 17^0 \pmod 5$ y $1^2 + 181^4 \equiv 13^1 \cdot 17^2 \pmod 5$. Asimismo, cada hipótesis del Teorema~\#1395 y de su generalización es estrictamente necesaria:
+\begin{itemize}
+  \item \emph{Sin $h$ impar:} la cuaterna entera $(x, h, b, c) = (0, 0, 0, 0)$ satisface exactamente $0^2 + 181^0 = 13^0 \cdot 17^0 = 1$ en $\mathbb{Z}$, con $(h + 2b) \bmod 4 = 0 \neq 3$.
+  \item \emph{Sin $p \equiv 3 \pmod 5$:} tomando $p = 17 \equiv 2 \pmod 5$, se tiene $1^2 + 181^4 \equiv 2 \equiv 17^1 \cdot 17^0 \pmod 5$, donde $h = 1$ es impar pero $(h + 2b) \bmod 4 = 1 \neq 3$.
+  \item \emph{Sin $r \not\equiv 0 \pmod 5$:} tomando $r = 5$, el término $r^{4c}$ colapsa a $0 \pmod 5$, alterando el conjunto de residuos del miembro izquierdo de $\{0, 1, 2\}$ a $\{0, 1, 4\}$.
+\end{itemize}
+
+\section{Verificación formal en Lean 4.36.0 + Mathlib}
+
+La verificación completa del paquete consta de dos módulos Lean~4 compilados en serie (\path{LEAN_NUM_THREADS=1}, \path{-j 1}) sobre Lean~4.36.0 + Mathlib: el extracto puro \path{Teorema1395Filtro5SC10.lean} y el objetivo Lake \path{Teorema1395Filtro5SC10Verificado.lean}, junto con la auditoría independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_1395_sympy.py}, salida \path{ALL_OK}). Todas las declaraciones compilaron con \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, sin \path{native_decide} y \path{LEAN_ACTIVOS: 0}. La Tabla~3 resume la correspondencia formal y los axiomas reportados por \path{#print axioms}.
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración Lean 4} & \textbf{Contenido matemático} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{MILO.SC10Mod5y7.filtro5} & Teorema \#1395 oficial: $(h+2b) \bmod 4 = 3$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{generalizacion_filtro5_universal} & Motor 1: extensión a $p \equiv 3, q^2 \equiv 4, r \not\equiv 0$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{clasificacion_residuos_mod5_1395} & Motor 2: $z^2+1 \not\equiv 3, 4$ y $x \equiv \pm 1 \pmod 5$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_cruce324_SC10_1395} & Motor 3: reducción al cruce mod $324$ en SC10 & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{realizabilidad_local_mod5_1395} & Motor 4: testigos locales y obstrucción mod $5$ & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_hipotesis_teorema_1395} & Motor 5: contraejemplos de necesidad & \path{propext}, \path{Quot.sound} \\
+\path{teorema_1395_maestro} & Síntesis maestra del Teorema \#1395 & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Correspondencia formal y axiomas certificados en Lean~4.36.0 + Mathlib para el Teorema~\#1395.}
+\end{center}
+
+\begin{thebibliography}{9}
+\bibitem{bremner1999} A.~Bremner, \emph{On squares of squares}, Acta Arithmetica \textbf{88} (1999), 289--297.
+\bibitem{cain2019} J.~Cain, \emph{The $3\times 3$ Magic Square of Squares}, manuscrito de síntesis y referencias, 2019.
+\bibitem{rome2022} N.~Rome y S.~Yamagishi, \emph{On the $3\times 3$ magic square of squares}, arXiv:2203.11284, 2022.
+\bibitem{auel2023} A.~Auel y N.~Singer, \emph{Magic squares of squares and rational points on surfaces}, preprint, 2023.
+\bibitem{milo1395} G.~A.~Rojas Avilés, \emph{Módulo formal \path{FORMAL_N3/SC10Mod5y7_8_108.lean} (líneas 26--37), Sección 8.108}, Proyecto MILO, 2026.
+\bibitem{demo1395} G.~A.~Rojas Avilés, \emph{Demostración Completa del Teorema \#1395 (\path{Demostracion_Completa_Teorema_1395.pdf})}, Proyecto MILO, 2026.
+\end{thebibliography}
+
+\end{document}

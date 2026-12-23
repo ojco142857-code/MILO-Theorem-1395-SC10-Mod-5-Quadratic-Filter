@@ -1,0 +1,215 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+\setlength{\hoffset}{0cm}
+\setlength{\voffset}{0cm}
+\setlength{\oddsidemargin}{-0.04cm}
+\setlength{\evensidemargin}{-0.04cm}
+\setlength{\textwidth}{16cm}
+\setlength{\topmargin}{-0.04cm}
+\setlength{\headheight}{0cm}
+\setlength{\headsep}{0cm}
+\setlength{\textheight}{24.7cm}
+\setlength{\footskip}{1cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\def\UrlBreaks{\do\/\do\_\do\.\do\-}
+\newcounter{tablacnt}
+\newcommand{\tablacaption}[1]{\refstepcounter{tablacnt}\par\vspace{3pt}\noindent\textbf{Tabla \thetablacnt:} #1\par\vspace{5pt}}
+
+\title{\textbf{Demostración Completa y Autocontenida del Teorema \#1395 de MILO}\\[6pt]
+\large Filtro cuadrático módulo $5$ en SC10 (\path{filtro5}, Sección 8.108) y extensión estructural}
+\author{Guillermo Antonio Rojas Avilés\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+\date{23 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducción y alcance del resultado}
+
+Este documento presenta la demostración completa, paso a paso y sin omisiones, del \textbf{Teorema \#1395} del Índice Maestro de MILO (\path{filtro5}, Sección~8.108, fuente \path{FORMAL_N3/SC10Mod5y7_8_108.lean}, líneas~26--37), junto con sus cinco motores estructurales y su certificación formal en Lean~4.36.0 + Mathlib. El resultado pertenece al programa de investigación del cuadrado mágico $3\times 3$ de nueve cuadrados perfectos estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, nueve entradas distintas y primitivas, ocho sumas mágicas iguales a $3E$), en particular al estudio de la configuración simplemente central \textbf{SC10} dentro de la rama $c_{\mathrm{par}} = 1$ del Nivel~3 ($N_3$, centros triprimos $E = p^{2a} q^{2b} r^{2c}$).
+
+\noindent\textbf{Enunciado completo del Teorema \#1395 (\path{filtro5}).} Sean $x \in \mathbb{Z}$ y $h, b, c \in \mathbb{N}$ tales que $h \equiv 1 \pmod 2$ y
+\[
+x^2 + 181^{4c} = 13^h \cdot 17^{2b}.
+\]
+Entonces se verifica necesariamente $(h + 2b) \equiv 3 \pmod 4$.
+
+\noindent\textbf{Motores estructurales desarrollados en esta demostración:}
+\begin{enumerate}
+  \item \textbf{Motor 1 (\path{generalizacion_filtro5_universal}):} extensión universal a toda terna entera $(p, q, r)$ con $p \equiv 3 \pmod 5$, $q^2 \equiv 4 \pmod 5$ y $r \not\equiv 0 \pmod 5$.
+  \item \textbf{Motor 2 (\path{clasificacion_residuos_mod5_1395}):} clasificación completa de $z^2 + 1 \pmod 5$ y demostración de que toda solución obliga a $x \equiv \pm 1 \pmod 5$.
+  \item \textbf{Motor 3 (\path{puente_cruce324_SC10_1395}):} puente exacto hacia el cruce módulo $324$ de la Sección~8.108 combinando con $h \equiv 9 \text{ ó } 63 \pmod{162}$.
+  \item \textbf{Motor 4 (\path{realizabilidad_local_mod5_1395}):} testigos locales constructivos en $\mathbb{Z}/5\mathbb{Z}$ para ambas ramas de $(h + 2b) \equiv 3 \pmod 4$ y contraste explícito con la obstrucción en $(h + 2b) \equiv 1 \pmod 4$.
+  \item \textbf{Motor 5 (\path{necesidad_hipotesis_teorema_1395}):} contraejemplos exactos que acreditan la necesidad independiente de cada hipótesis.
+\end{enumerate}
+
+\noindent\textbf{Delimitación honesta del alcance.} El Teorema~\#1395 y sus cinco motores cierran de forma incondicional la mitad del espacio de congruencias módulo $4$ del par de exponentes $(h, b)$ en la ecuación de SC10 (reduciendo las cuatro clases módulo $324$ a exactamente dos según la paridad de $b$) y certifican la ley universal correspondiente para toda terna $(p, q, r)$ con $p \equiv 3$, $q^2 \equiv 4$, $r \not\equiv 0 \pmod 5$. Este resultado no cierra por sí solo la totalidad de SC10, ni el conjunto de las $50/240$ configuraciones abiertas de $c_{\mathrm{par}} = 1$, ni el cierre global de $N_3$ ni el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$.
+
+\section{Paso 1: Lema de periodicidad en monoides y reducción a $\mathbb{Z}/5\mathbb{Z}$}
+
+Comenzamos demostrando el lema auxiliar de reducción exponencial en cualquier monoide multiplicativo $(R, \cdot, 1)$, que sustenta tanto la prueba oficial \path{filtro5} como su generalización.
+
+\noindent\textbf{Lema 1 (Periodicidad multiplicativa).} \emph{Sea $R$ un monoide, $u \in R$ y $m \in \mathbb{N}$ tal que $u^m = 1$. Entonces, para todo $n \in \mathbb{N}$, se cumple $u^n = u^{n \bmod m}$.}
+
+\noindent\emph{Demostración.} Por el algoritmo de la división euclidiana en $\mathbb{N}$, existen el cociente $q = \lfloor n / m \rfloor$ y el resto $r = n \bmod m$ tales que $n = m q + r$ (si $m = 0$, entonces $n \bmod 0 = n$ y $0 \cdot q + n = n$, de modo que la identidad sigue siendo válida). Aplicando las leyes asociativas de potencias en $R$:
+\[
+u^n = u^{mq + r} = u^{mq} \cdot u^r = (u^m)^q \cdot u^r = 1^q \cdot u^r = 1 \cdot u^r = u^{n \bmod m}. \quad \square
+\]
+
+Consideremos ahora el homomorfismo canónico de proyección modular $\pi_5 : \mathbb{Z} \to \mathbb{Z}/5\mathbb{Z}$. Al aplicarlo a la igualdad entera
+\[
+x^2 + 181^{4c} = 13^h \cdot 17^{2b},
+\]
+y usar que $\pi_5$ preserva sumas, productos y potencias naturales, obtenemos en $\mathbb{Z}/5\mathbb{Z}$:
+\[
+\pi_5(x)^2 + \pi_5(181)^{4c} = \pi_5(13)^h \cdot \pi_5(17)^{2b}.
+\]
+Evaluamos cada una de las tres bases en $\mathbb{Z}/5\mathbb{Z}$ mediante división entera exacta:
+\begin{align*}
+181 &= 5 \cdot 36 + 1 \implies \pi_5(181) = 1 \implies \pi_5(181)^{4c} = 1^{4c} = 1,\\
+13 &= 5 \cdot 2 + 3 \implies \pi_5(13) = 3,\\
+17 &= 5 \cdot 3 + 2 \implies \pi_5(17) = 2 \implies \pi_5(17)^2 = 4.
+\end{align*}
+Calculamos los órdenes multiplicativos de $\pi_5(13) = 3$ y $\pi_5(17)^2 = 4$ en $(\mathbb{Z}/5\mathbb{Z})^\times$:
+\begin{align*}
+3^1 &= 3,\qquad 3^2 = 9 \equiv 4,\qquad 3^3 = 27 \equiv 2,\qquad 3^4 = 81 \equiv 1 \pmod 5,\\
+4^1 &= 4,\qquad 4^2 = 16 \equiv 1 \pmod 5.
+\end{align*}
+Por el Lema~1 aplicado con $m = 4$ a $u = \pi_5(13) = 3$ y con $m = 2$ a $u = \pi_5(17)^2 = 4$, y usando $\pi_5(17)^{2b} = (\pi_5(17)^2)^b$, la ecuación en $\mathbb{Z}/5\mathbb{Z}$ se reduce exactamente a:
+\[
+\pi_5(x)^2 + 1 = 3^{h \bmod 4} \cdot 4^{b \bmod 2}.
+\]
+
+\section{Paso 2: Demostración completa del Teorema \#1395 (\texttt{filtro5})}
+
+Sea $z = \pi_5(x) \in \mathbb{Z}/5\mathbb{Z}$, $j = h \bmod 4 \in \{0, 1, 2, 3\}$ y $k = b \bmod 2 \in \{0, 1\}$. Puesto que $h \equiv 1 \pmod 2$ y $2 \mid 4$, se tiene $j \equiv h \equiv 1 \pmod 2$, lo que reduce los valores posibles de $j$ exclusivamente a $j \in \{1, 3\}$.
+
+Evaluamos el miembro izquierdo $z^2 + 1$ para los cinco elementos de $\mathbb{Z}/5\mathbb{Z}$:
+\begin{center}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+$z \in \mathbb{Z}/5\mathbb{Z}$ & $0$ & $1$ & $2$ & $3$ & $4$ \\
+\hline
+$z^2 \bmod 5$ & $0$ & $1$ & $4$ & $4$ & $1$ \\
+$z^2 + 1 \bmod 5$ & $1$ & $2$ & $0$ & $0$ & $2$ \\
+\hline
+\end{tabular}
+\tablacaption{Evaluación exhaustiva de $z^2$ y $z^2 + 1$ en $\mathbb{Z}/5\mathbb{Z}$.}
+\end{center}
+
+Se observa que el conjunto imagen de $z \mapsto z^2 + 1$ es $\{0, 1, 2\} \subset \mathbb{Z}/5\mathbb{Z}$; en particular, $z^2 + 1 \neq 3$ y $z^2 + 1 \neq 4$ para todo $z \in \mathbb{Z}/5\mathbb{Z}$.
+
+Ahora evaluamos el miembro derecho $R(j, k) = 3^j \cdot 4^k \pmod 5$ para los cuatro pares $(j, k) \in \{1, 3\} \times \{0, 1\}$:
+\begin{enumerate}
+  \item \textbf{Caso $(j, k) = (1, 0)$:} $R(1, 0) = 3^1 \cdot 4^0 = 3 \pmod 5$. Como $3 \notin \{0, 1, 2\}$, la ecuación $z^2 + 1 = 3$ no tiene solución en $\mathbb{Z}/5\mathbb{Z}$. Caso descartado.
+  \item \textbf{Caso $(j, k) = (1, 1)$:} $R(1, 1) = 3^1 \cdot 4^1 = 12 \equiv 2 \pmod 5$. Como $2 \in \{0, 1, 2\}$, el caso es admisible y satisface $(j + 2k) \bmod 4 = (1 + 2) \bmod 4 = 3$.
+  \item \textbf{Caso $(j, k) = (3, 0)$:} $R(3, 0) = 3^3 \cdot 4^0 = 27 \equiv 2 \pmod 5$. El caso es admisible y satisface $(j + 2k) \bmod 4 = (3 + 0) \bmod 4 = 3$.
+  \item \textbf{Caso $(j, k) = (3, 1)$:} $R(3, 1) = 3^3 \cdot 4^1 \equiv 2 \cdot 4 = 8 \equiv 3 \pmod 5$. Como $3 \notin \{0, 1, 2\}$, no existe solución en $\mathbb{Z}/5\mathbb{Z}$. Caso descartado.
+\end{enumerate}
+
+Por consiguiente, en los únicos dos casos compatibles se cumple $(h \bmod 4 + 2 (b \bmod 2)) \bmod 4 = 3$. Como $h \equiv h \bmod 4 \pmod 4$ y $2b \equiv 2(b \bmod 2) \pmod 4$, concluimos finalmente:
+\[
+(h + 2b) \bmod 4 = (h \bmod 4 + 2(b \bmod 2)) \bmod 4 = 3,
+\]
+lo que completa la demostración directa del Teorema~\#1395. $\square$
+
+\section{Paso 3: Generalización universal y restricción sobre la raíz $x$ (Motores 1 y 2)}
+
+\noindent\textbf{Demostración del Motor 1 (\path{generalizacion_filtro5_universal}).} Sean $x, p, q, r \in \mathbb{Z}$ y $h, b, c \in \mathbb{N}$ con $h \equiv 1 \pmod 2$, $\pi_5(p) = 3$, $\pi_5(q)^2 = 4$, $\pi_5(r) \neq 0$ y $x^2 + r^{4c} = p^h q^{2b}$.
+
+Puesto que $\pi_5(r) \in \{1, 2, 3, 4\} = (\mathbb{Z}/5\mathbb{Z})^\times$, verificamos directamente los cuatro casos posibles del pequeño teorema de Fermat módulo $5$:
+\[
+1^4 = 1,\qquad 2^4 = 16 \equiv 1,\qquad 3^4 = 81 \equiv 1,\qquad 4^4 = 256 \equiv 1 \pmod 5.
+\]
+Por tanto $\pi_5(r)^4 = 1$, de donde $\pi_5(r)^{4c} = (\pi_5(r)^4)^c = 1^c = 1$ para todo $c \in \mathbb{N}$. Además $\pi_5(p) = 3$ tiene orden $4$ y $\pi_5(q)^2 = 4$ tiene orden $2$. Aplicando el Lema~1, la ecuación proyectada en $\mathbb{Z}/5\mathbb{Z}$ coincide exactamente con la del Paso~2:
+\[
+\pi_5(x)^2 + 1 = 3^{h \bmod 4} \cdot 4^{b \bmod 2}.
+\]
+El mismo análisis de los cuatro pares $(j, k) \in \{1, 3\} \times \{0, 1\}$ fuerza $(h + 2b) \bmod 4 = 3$. En particular, el resultado cubre simultáneamente todos los primos $p \equiv 3 \pmod 5$ (como $13, 23, 43, 53, 73, 83, \dots$), todos los $q \equiv 2 \text{ ó } 3 \pmod 5$ (como $17, 37, 97, 13, 53, \dots$) y cualquier $r$ coprimo con $5$. $\square$
+
+\noindent\textbf{Demostración del Motor 2 (\path{clasificacion_residuos_mod5_1395}).} De la Tabla~1 se sigue que $\forall z \in \mathbb{Z}/5\mathbb{Z}$, $z^2 + 1 \neq 3$ y $z^2 + 1 \neq 4$. Además, cuando $(h + 2b) \equiv 3 \pmod 4$ (garantizado por el Paso~2), los dos casos admisibles $(j, k) \in \{(1, 1), (3, 0)\}$ producen ambos el mismo valor en el miembro derecho:
+\[
+3^1 \cdot 4^1 = 12 \equiv 2 \pmod 5,\qquad 3^3 \cdot 4^0 = 27 \equiv 2 \pmod 5.
+\]
+En consecuencia $\pi_5(x)^2 + 1 = 2$, es decir, $\pi_5(x)^2 = 1$ en $\mathbb{Z}/5\mathbb{Z}$. Consultando la Tabla~1, los únicos elementos de $\mathbb{Z}/5\mathbb{Z}$ cuyo cuadrado es $1$ son $z = 1$ y $z = 4 \equiv -1 \pmod 5$. Por tanto, toda solución entera del Teorema~\#1395 cumple obligatoriamente $x \equiv 1 \text{ ó } 4 \pmod 5$, lo que en particular descarta $5 \mid x$. $\square$
+
+\section{Paso 4: Puente algebraico hacia el cruce módulo $324$ en SC10 (Motor 3)}
+
+En la Sección~8.107 de MILO, los filtros previos módulo $27$ y módulo $9$ restringieron el exponente impar $h$ de SC10 a la disyunción $h \equiv 9 \text{ ó } 63 \pmod{162}$. Escribamos $h = 162 q_0 + r_0$ con $r_0 \in \{9, 63\}$. Dividiendo $q_0$ entre $2$ ($q_0 = 2 t + \varepsilon$ con $\varepsilon \in \{0, 1\}$), resulta:
+\[
+h = 324 t + (162 \varepsilon + r_0), \qquad 162 \varepsilon + r_0 \in \{9, 171, 63, 225\}.
+\]
+Como $324 = 4 \cdot 81$ es múltiplo de $4$, se tiene $h \bmod 4 = (h \bmod 324) \bmod 4$. Calculamos cada residuo módulo $4$:
+\begin{align*}
+9 &= 4 \cdot 2 + 1 \equiv 1 \pmod 4, &
+171 &= 4 \cdot 42 + 3 \equiv 3 \pmod 4,\\
+63 &= 4 \cdot 15 + 3 \equiv 3 \pmod 4, &
+225 &= 4 \cdot 56 + 1 \equiv 1 \pmod 4.
+\end{align*}
+Por el Teorema~\#1395 se cumple $(h + 2b) \equiv 3 \pmod 4$:
+\begin{itemize}
+  \item Si $b \equiv 1 \pmod 2$, entonces $2b \equiv 2 \pmod 4$, de donde $h \equiv 3 - 2 = 1 \pmod 4$. De las cuatro clases $\{9, 171, 63, 225\}$, exactamente $h \equiv 9 \text{ ó } 225 \pmod{324}$ satisfacen $h \equiv 1 \pmod 4$.
+  \item Si $b \equiv 0 \pmod 2$, entonces $2b \equiv 0 \pmod 4$, de donde $h \equiv 3 \pmod 4$. De las cuatro clases $\{9, 171, 63, 225\}$, exactamente $h \equiv 63 \text{ ó } 171 \pmod{324}$ satisfacen $h \equiv 3 \pmod 4$.
+\end{itemize}
+Esto demuestra completamente el Motor~3 (\path{puente_cruce324_SC10_1395}) y enlaza el Teorema~\#1395 directamente con el teorema \path{cruce324} de la Sección~8.108. $\square$
+
+\section{Paso 5: Realizabilidad local y necesidad de las hipótesis (Motores 4 y 5)}
+
+\noindent\textbf{Verificación del Motor 4 (\path{realizabilidad_local_mod5_1395}).} En $\mathbb{Z}/5\mathbb{Z}$ se comprueba por cálculo exacto:
+\begin{align*}
+1^2 + 181^{4 \cdot 1} &\equiv 1 + 1 = 2 \equiv 3^3 \cdot 4^0 = 13^3 \cdot 17^{2 \cdot 0} \pmod 5 \qquad (h = 3,\; b = 0),\\
+1^2 + 181^{4 \cdot 1} &\equiv 1 + 1 = 2 \equiv 3^1 \cdot 4^1 = 13^1 \cdot 17^{2 \cdot 1} \pmod 5 \qquad (h = 1,\; b = 1),
+\end{align*}
+mientras que para $(h, b) = (1, 0)$ y $(h, b) = (3, 1)$ el miembro derecho vale $3 \pmod 5$, que no pertenece a $\{z^2 + 1 \bmod 5 : z \in \mathbb{Z}/5\mathbb{Z}\} = \{0, 1, 2\}$. Esto prueba que la condición $(h + 2b) \equiv 3 \pmod 4$ es exactamente óptima a nivel local módulo $5$.
+
+\noindent\textbf{Verificación del Motor 5 (\path{necesidad_hipotesis_teorema_1395}).} Ninguna de las hipótesis estructurales puede omitirse:
+\begin{center}
+\begin{tabular}{|p{3.4cm}|p{5.8cm}|p{5.4cm}|}
+\hline
+\textbf{Hipótesis omitida} & \textbf{Contraejemplo explícito} & \textbf{Fallo de la conclusión} \\
+\hline
+$h \equiv 1 \pmod 2$ & $(x, h, b, c) = (0, 0, 0, 0)$ en $\mathbb{Z}$: $0^2 + 181^0 = 13^0 \cdot 17^0 = 1$ & $(0 + 2 \cdot 0) \bmod 4 = 0 \neq 3$ \\
+$p \equiv 3 \pmod 5$ & $p = 17 \equiv 2 \pmod 5$, $h = 1$, $b = 0$, $x = 1$: $1^2 + 181^4 \equiv 2 \equiv 17^1 \cdot 17^0 \pmod 5$ & $(1 + 2 \cdot 0) \bmod 4 = 1 \neq 3$ \\
+$r \not\equiv 0 \pmod 5$ & $r = 5$, $c = 1$: $0^2 + 5^4 \equiv 0 \pmod 5$ (cambia la imagen a $\{0, 1, 4\}$) & Destruye la ecuación $z^2 + 1 = 3^j 4^k$ \\
+\hline
+\end{tabular}
+\tablacaption{Contraejemplos aritméticos exactos que acreditan la necesidad de cada hipótesis.}
+\end{center}
+
+\section{Paso 6: Correspondencia formal en Lean 4.36.0 y alcance honesto}
+
+El paquete autocontenido \path{90_Teorema_1395_Filtro5_SC10} contiene exactamente los 12 archivos canónicos del estándar MILO:
+\begin{itemize}
+  \item \path{Teorema1395Filtro5SC10.lean}: extracto puro del Teorema~\#1395 (\path{MILO.SC10Mod5y7.filtro5}).
+  \item \path{Teorema1395Filtro5SC10Verificado.lean}: objetivo Lake que importa el extracto puro y certifica los cinco motores estructurales más \path{teorema_1395_maestro}.
+  \item \path{verificacion_lean_registro.txt} y \path{VERIFICACION_FINAL_LEAN.txt}: registros exactos de compilación en serie en Lean~4.36.0 + Mathlib (\path{LEAN_NUM_THREADS=1}, \path{-j 1}), acreditando \path{EXIT_CODE_1 = 0}, \path{EXIT_CODE_2 = 0}, \path{0 sorry}, \path{0 sorryAx}, ausencia total de \path{native_decide} y \path{LEAN_ACTIVOS: 0}.
+  \item Verificación independiente en SymPy~1.14.0 (\path{PRUEBAS/verificar_teorema_1395_sympy.py}) con salida \path{ALL_OK}.
+\end{itemize}
+
+\begin{center}
+{\small
+\begin{tabular}{|p{5.2cm}|p{4.9cm}|p{4.1cm}|}
+\hline
+\textbf{Declaración certificada} & \textbf{Papel en la demostración} & \textbf{Axiomas (\path{#print axioms})} \\
+\hline
+\path{MILO.SC10Mod5y7.filtro5} & Teorema \#1395 oficial (Paso 2) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{generalizacion_filtro5_universal} & Motor 1: extensión universal mod 5 (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{clasificacion_residuos_mod5_1395} & Motor 2: $z^2+1 \not\equiv 3, 4$ y $x \equiv \pm 1$ (Paso 3) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{puente_cruce324_SC10_1395} & Motor 3: cruce módulo 324 en SC10 (Paso 4) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{realizabilidad_local_mod5_1395} & Motor 4: realizabilidad local (Paso 5) & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\path{necesidad_hipotesis_teorema_1395} & Motor 5: necesidad de hipótesis (Paso 5) & \path{propext}, \path{Quot.sound} \\
+\path{teorema_1395_maestro} & Teorema Maestro unificado del paquete & \path{propext}, \path{Classical.choice}, \path{Quot.sound} \\
+\hline
+\end{tabular}
+}
+\tablacaption{Resumen completo de declaraciones y axiomas certificados en Lean~4.36.0 + Mathlib.}
+\end{center}
+
+\noindent\textbf{Cierre honesto de alcance.} Queda certificada formalmente la obstrucción cuadrática módulo $5$ en la ecuación exponencial de SC10 (\path{filtro5}, \#1395), su generalización universal, la restricción de la raíz $x \equiv \pm 1 \pmod 5$ y su acoplamiento al cruce módulo $324$. El cierre completo de SC10, el cierre global de Nivel~3 ($N_3$) y el problema $9/9$ estrictamente positivo para $\omega(E) \ge 4$ permanecen abiertos y continúan bajo investigación en MILO.
+
+\end{document}

@@ -1,0 +1,32 @@
+================================================================================
+VERIFICACION FINAL FORMAL EN LEAN 4.36.0 + MATHLIB Y SYMPY 1.14.0
+Teorema #1395 de MILO — Filtro cuadratico modulo 5 en SC10 (filtro5)
+================================================================================
+
+Autor: Guillermo Antonio Rojas Aviles (MILO, Honda, Tolima, Colombia)
+Fecha local (Honda, Tolima): 2026-12-23 15:25:29 COT
+Fuente MILO: FORMAL_N3/SC10Mod5y7_8_108.lean (lineas 26-37, Seccion 8.108)
+Toolchain: leanprover/lean4:v4.36.0
+
+1. COMPILACION EN SERIE LEAN 4.36.0 + MATHLIB (LEAN_NUM_THREADS=1, -j 1)
+   - Teorema1395Filtro5SC10.lean           : EXIT_CODE_1 = 0 (0 errores, 0 advertencias)
+   - Teorema1395Filtro5SC10Verificado.lean : EXIT_CODE_2 = 0 (0 errores, 0 advertencias)
+   - LEAN_ACTIVOS al finalizar             : 0
+   - Conteo de sorry / sorryAx             : 0
+   - Conteo de native_decide               : 0
+
+2. AXIOMAS CERTIFICADOS (#print axioms)
+   - MILO.SC10Mod5y7.filtro5                                 : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1395Verificado.generalizacion_filtro5_universal : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1395Verificado.clasificacion_residuos_mod5_1395 : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1395Verificado.puente_cruce324_SC10_1395    : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1395Verificado.realizabilidad_local_mod5_1395 : [propext, Classical.choice, Quot.sound]
+   - MILO.Teorema1395Verificado.necesidad_hipotesis_teorema_1395 : [propext, Quot.sound]
+   - MILO.Teorema1395Verificado.teorema_1395_maestro         : [propext, Classical.choice, Quot.sound]
+
+3. VERIFICACION INDEPENDIENTE EN SYMPY 1.14.0
+   - Script: PRUEBAS/verificar_teorema_1395_sympy.py
+   - Resultado: ALL_OK (residuos mod 5, ordenes multiplicativos, tabla exhaustiva,
+     generalizacion universal, cruce mod 324 y contraejemplo de necesidad).
+
+ESTADO FINAL: CERTIFICADO EN LIMPIO (0 errores, 0 sorry, axiomas estandar).
